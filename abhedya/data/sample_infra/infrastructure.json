@@ -1,0 +1,221 @@
+{
+  "organization": "AcmeFin Technologies Pvt. Ltd.",
+  "industry": "Fintech",
+  "description": "Digital lending platform processing personal and financial data of Indian citizens",
+  "assets": [
+    {
+      "name": "users_db",
+      "asset_type": "database",
+      "technology": "PostgreSQL 15",
+      "description": "Primary user database containing customer profiles",
+      "tables": [
+        {
+          "name": "customers",
+          "columns": [
+            {"name": "id", "type": "UUID", "pii": false},
+            {"name": "full_name", "type": "VARCHAR(255)", "pii": true, "pii_type": "Name"},
+            {"name": "email", "type": "VARCHAR(255)", "pii": true, "pii_type": "Email"},
+            {"name": "phone", "type": "VARCHAR(15)", "pii": true, "pii_type": "Phone"},
+            {"name": "aadhaar_number", "type": "VARCHAR(12)", "pii": true, "pii_type": "Aadhaar"},
+            {"name": "pan_number", "type": "VARCHAR(10)", "pii": true, "pii_type": "PAN"},
+            {"name": "date_of_birth", "type": "DATE", "pii": true, "pii_type": "DOB"},
+            {"name": "address", "type": "TEXT", "pii": true, "pii_type": "Address"},
+            {"name": "annual_income", "type": "DECIMAL", "pii": true, "pii_type": "Financial"},
+            {"name": "created_at", "type": "TIMESTAMP", "pii": false},
+            {"name": "consent_given", "type": "BOOLEAN", "pii": false},
+            {"name": "consent_timestamp", "type": "TIMESTAMP", "pii": false}
+          ],
+          "encryption": "column-level AES-256 for aadhaar_number and pan_number only",
+          "row_count": 2500000,
+          "issues": [
+            "email column is NOT encrypted",
+            "phone column is NOT encrypted",
+            "address column is NOT encrypted",
+            "No data retention policy enforced - records from 2019 still present",
+            "consent_given is NULL for 340,000 records migrated from legacy system"
+          ]
+        },
+        {
+          "name": "loan_applications",
+          "columns": [
+            {"name": "id", "type": "UUID", "pii": false},
+            {"name": "customer_id", "type": "UUID", "pii": false},
+            {"name": "employer_name", "type": "VARCHAR(255)", "pii": true, "pii_type": "Employment"},
+            {"name": "bank_statement_url", "type": "TEXT", "pii": true, "pii_type": "Financial"},
+            {"name": "credit_score", "type": "INTEGER", "pii": true, "pii_type": "Financial"},
+            {"name": "loan_amount", "type": "DECIMAL", "pii": false},
+            {"name": "status", "type": "VARCHAR(50)", "pii": false},
+            {"name": "rejection_reason", "type": "TEXT", "pii": false}
+          ],
+          "encryption": "none",
+          "row_count": 890000,
+          "issues": [
+            "bank_statement_url contains S3 pre-signed URLs that don't expire",
+            "credit_score stored in plain text",
+            "No audit trail for status changes",
+            "rejection_reason sometimes contains PII copied from customer notes"
+          ]
+        }
+      ],
+      "access_controls": {
+        "admin_users": 12,
+        "read_only_users": 45,
+        "service_accounts": 8,
+        "issues": [
+          "3 service accounts have full write access but are used only for reporting",
+          "No MFA required for database access",
+          "Last access review was 8 months ago"
+        ]
+      },
+      "backup": {
+        "location": "AWS S3 ap-south-1",
+        "encryption": true,
+        "retention_days": 365,
+        "cross_region_replication": true,
+        "issues": ["Cross-region replication sends data to us-east-1 - DATA LOCALIZATION VIOLATION"]
+      }
+    },
+    {
+      "name": "api_gateway",
+      "asset_type": "api",
+      "technology": "Kong API Gateway",
+      "description": "Main API gateway handling all customer-facing requests",
+      "endpoints": [
+        {
+          "path": "/api/v1/customers/{id}",
+          "method": "GET",
+          "response_fields": ["full_name", "email", "phone", "aadhaar_number", "pan_number", "address"],
+          "authentication": "JWT",
+          "rate_limiting": true,
+          "issues": [
+            "Response includes full aadhaar_number instead of masked version",
+            "No field-level access control - any authenticated user sees all fields",
+            "PAN number returned in plain text in API response"
+          ]
+        },
+        {
+          "path": "/api/v1/customers/search",
+          "method": "POST",
+          "response_fields": ["full_name", "email", "phone"],
+          "authentication": "JWT",
+          "rate_limiting": false,
+          "issues": [
+            "No rate limiting - vulnerable to enumeration attacks",
+            "Search by phone number returns full customer profile",
+            "No audit logging for search queries"
+          ]
+        },
+        {
+          "path": "/api/v1/loans/apply",
+          "method": "POST",
+          "response_fields": ["application_id", "status"],
+          "authentication": "JWT",
+          "rate_limiting": true,
+          "issues": [
+            "Error responses leak internal database column names",
+            "Validation errors include submitted PII in error messages"
+          ]
+        },
+        {
+          "path": "/internal/reports/customer-dump",
+          "method": "GET",
+          "response_fields": ["all customer fields - bulk export"],
+          "authentication": "API Key only",
+          "rate_limiting": false,
+          "issues": [
+            "Internal endpoint accessible without MFA",
+            "Bulk data export with no data minimization",
+            "API key has not been rotated in 14 months",
+            "No purpose limitation - any internal team can pull full customer data"
+          ]
+        }
+      ],
+      "logging": {
+        "request_logging": true,
+        "response_logging": false,
+        "pii_in_logs": true,
+        "log_retention_days": 30,
+        "issues": [
+          "Customer phone numbers appear in access logs",
+          "Request body with PII logged for debugging - never cleaned up",
+          "Logs shipped to third-party analytics platform without PII scrubbing"
+        ]
+      }
+    },
+    {
+      "name": "ml_pipeline",
+      "asset_type": "service",
+      "technology": "Python + Scikit-learn + Internal LLM",
+      "description": "Credit scoring and risk assessment ML pipeline",
+      "data_flows": [
+        {
+          "source": "users_db.customers",
+          "destination": "ML Training Dataset",
+          "fields": ["annual_income", "credit_score", "age", "employment_type", "loan_history"],
+          "issues": [
+            "Training data includes actual Aadhaar numbers as feature (not anonymized)",
+            "Model training logs contain sample customer records",
+            "Feature store retains customer data indefinitely"
+          ]
+        },
+        {
+          "source": "Customer Support Chat",
+          "destination": "Internal LLM (fine-tuning data)",
+          "fields": ["chat_transcripts", "customer_complaints"],
+          "issues": [
+            "Chat transcripts contain customer PII (names, account numbers)",
+            "LLM fine-tuned on customer data without consent for AI training",
+            "No data anonymization before feeding to LLM"
+          ]
+        }
+      ],
+      "shadow_ai": {
+        "detected_tools": [
+          {"tool": "ChatGPT", "usage": "Customer support agents paste customer queries", "risk": "HIGH"},
+          {"tool": "GitHub Copilot", "usage": "Developers use with access to production configs", "risk": "MEDIUM"},
+          {"tool": "Google Bard", "usage": "Marketing team generates content from customer data", "risk": "HIGH"}
+        ]
+      }
+    },
+    {
+      "name": "document_store",
+      "asset_type": "storage",
+      "technology": "AWS S3 + MongoDB",
+      "description": "Document storage for KYC and loan documents",
+      "buckets": [
+        {
+          "name": "acmefin-kyc-documents",
+          "contents": "Aadhaar cards, PAN cards, photographs, bank statements",
+          "encryption": "SSE-S3",
+          "access": "Private",
+          "issues": [
+            "Old KYC documents (>3 years) not purged per retention policy",
+            "Thumbnail generation creates unencrypted copies in temp bucket",
+            "OCR text extraction stores plain-text PII in MongoDB without encryption"
+          ]
+        },
+        {
+          "name": "acmefin-analytics-raw",
+          "contents": "Raw analytics data including user behavior",
+          "encryption": "none",
+          "access": "Internal teams - broad access",
+          "issues": [
+            "Contains customer IP addresses and device fingerprints",
+            "Shared with third-party analytics vendor without DPA",
+            "No access logging enabled"
+          ]
+        }
+      ]
+    }
+  ],
+  "network": {
+    "data_center": "AWS ap-south-1 (Mumbai)",
+    "dr_site": "AWS ap-south-2 (Hyderabad)",
+    "cdn": "CloudFront - Global edge locations",
+    "issues": [
+      "CDN caches API responses containing PII at global edge locations",
+      "VPN access to production does not require MFA",
+      "No network segmentation between production and staging environments"
+    ]
+  }
+}

@@ -1,0 +1,64 @@
+RBI DATA SECURITY AND COMPLIANCE GUIDELINES
+=============================================
+
+CIRCULAR: RBI/2023-24/DATA-SECURITY
+Subject: Guidelines on Information Technology Governance, Risk, and Controls
+
+1. DATA LOCALIZATION
+All payment system data must be stored only in India. Banks and payment system operators must ensure that the entire data relating to payment systems operated by them is stored only in a system located in India.
+
+Technical Requirements:
+- Database servers must be physically located in India
+- Backup and DR sites must be within Indian territory
+- No replication to overseas data centers without explicit RBI approval
+- Cloud infrastructure must be on India-region servers only
+
+2. CYBERSECURITY FRAMEWORK
+(a) Banks must have a Board-approved cybersecurity policy distinct from IT security policy.
+(b) Banks must establish a Security Operations Centre (SOC) for continuous monitoring.
+(c) Vulnerability Assessment and Penetration Testing (VAPT) must be conducted at least annually.
+(d) Advanced real-time threat defense and intelligence systems must be implemented.
+
+3. DATA CLASSIFICATION
+Banks must classify data into categories:
+- Top Secret/Confidential: Customer financial data, account numbers, transaction details
+- Restricted: Internal reports, strategy documents
+- Internal: Standard operational data
+- Public: Published rates, branch information
+
+4. ACCESS CONTROL
+(a) Multi-factor authentication (MFA) for all critical systems
+(b) Privileged access management (PAM) for administrative accounts
+(c) Quarterly access reviews
+(d) Automatic session timeout after 5 minutes of inactivity
+(e) Segregation of duties for transaction processing
+
+5. AUDIT TRAIL
+(a) All financial transactions must have complete audit trails
+(b) Log retention: Minimum 5 years
+(c) Tamper-evident logging mechanisms
+(d) Real-time log monitoring and alerting
+
+6. CUSTOMER DATA PROTECTION
+(a) Customer data must not be shared with third parties without explicit consent
+(b) Data masking required for non-production environments
+(c) Tokenization for payment card data (PCI-DSS compliance)
+(d) End-to-end encryption for all customer communications
+
+7. INCIDENT REPORTING
+(a) Cyber incidents must be reported to RBI within 6 hours
+(b) CERT-In notification within 6 hours for specified incident types
+(c) Board-level reporting within 24 hours for critical incidents
+
+PENALTIES:
+- Non-compliance with data localization: Rs 5 crore per violation + potential license action
+- Failure in cybersecurity controls: Rs 2 crore + regulatory restrictions
+- Customer data breach: Up to Rs 10 crore + mandatory third-party audit
+
+SEBI COMPLIANCE REQUIREMENTS (FOR FINANCIAL ENTITIES)
+======================================================
+1. KYC data must be protected with encryption and access controls
+2. Trading data retention: Minimum 8 years
+3. Algorithm trading systems require separate audit trails
+4. Market abuse surveillance systems must log all flagged activities
+5. Insider trading monitoring systems must be in place

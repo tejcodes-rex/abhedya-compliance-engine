@@ -1,0 +1,91 @@
+DIGITAL PERSONAL DATA PROTECTION ACT, 2023 (DPDP ACT)
+=====================================================
+
+CHAPTER I - PRELIMINARY
+Section 1: Short title, extent and commencement
+This Act may be called the Digital Personal Data Protection Act, 2023. It extends to the whole of India and applies to the processing of digital personal data within India, and outside India if related to offering goods/services or profiling of data principals within India.
+
+Section 2: Definitions
+(1) "consent" means free, specific, informed, unconditional and unambiguous consent with a clear affirmative action;
+(2) "Data Fiduciary" means any person who alone or in conjunction with other persons determines the purpose and means of processing of personal data;
+(3) "Data Principal" means the individual to whom the personal data relates;
+(4) "Data Processor" means any person who processes personal data on behalf of a Data Fiduciary;
+(5) "personal data" means any data about an individual who is identifiable by or in relation to such data;
+
+CHAPTER II - OBLIGATIONS OF DATA FIDUCIARY
+Section 4: Grounds for processing personal data
+(1) A person may process personal data only for a lawful purpose for which the Data Principal has given consent.
+(2) Consent must be free, specific, informed, unconditional and unambiguous with a clear affirmative action.
+(3) Consent must be limited to only that personal data necessary for the specified purpose.
+
+Section 5: Notice
+(1) Before seeking consent, the Data Fiduciary shall give a notice in clear and plain language containing:
+    (a) description of personal data sought and purpose of processing;
+    (b) manner in which the Data Principal may exercise rights;
+    (c) manner of making a complaint to the Board.
+
+Section 6: Consent
+(1) Consent given by the Data Principal shall be free, specific, informed, unconditional and unambiguous with a clear affirmative action, signifying an agreement to the processing of her personal data for the specified purpose.
+(2) Every request for consent shall be presented in clear and plain language.
+(3) Every request for consent shall specify the personal data proposed to be processed.
+(4) The Data Principal shall have the right to withdraw consent at any time.
+
+Section 7: Certain legitimate uses
+Personal data may be processed without consent for:
+(a) specified purpose for which the Data Principal has voluntarily provided data;
+(b) purposes related to employment;
+(c) any function under any law;
+(d) medical emergencies involving threats to life;
+(e) measures during disaster or public order situations.
+
+Section 8: General obligations of Data Fiduciary
+(1) Data Fiduciary shall make reasonable efforts to ensure accuracy and completeness of data.
+(2) Data Fiduciary shall build reasonable security safeguards to prevent personal data breach.
+(3) In case of personal data breach, the Data Fiduciary shall give notice to the Board and each affected Data Principal.
+(4) Data Fiduciary shall erase personal data upon withdrawal of consent or when the specified purpose has been met, unless retention is required by law.
+
+CHAPTER III - RIGHTS AND DUTIES OF DATA PRINCIPAL
+Section 11: Right to access information about personal data
+Section 12: Right to correction and erasure of personal data
+Section 13: Right of grievance redressal
+Section 14: Right to nominate
+
+CHAPTER IV - SPECIAL PROVISIONS
+Section 16: Processing of personal data of children
+(1) Data Fiduciary shall obtain verifiable consent of parent/guardian before processing personal data of a child.
+(2) Data Fiduciary shall not undertake tracking or behavioral monitoring of children or targeted advertising directed at children.
+
+Section 17: Significant Data Fiduciary
+(1) The Central Government may notify any Data Fiduciary as a Significant Data Fiduciary based on:
+    (a) volume and sensitivity of personal data processed;
+    (b) risk to rights of Data Principal;
+    (c) potential impact on sovereignty and integrity of India;
+    (d) risk to electoral democracy;
+    (e) security of the State;
+    (f) public order.
+
+(2) Significant Data Fiduciary shall:
+    (a) appoint a Data Protection Officer based in India;
+    (b) appoint an independent data auditor to carry out data audit;
+    (c) undertake Data Protection Impact Assessment;
+    (d) undertake periodic audit.
+
+CHAPTER V - PENALTIES
+Section 33: Penalties
+(1) Non-fulfillment of obligations for children: Up to Rs 200 crore.
+(2) Failure to take security safeguards resulting in data breach: Up to Rs 250 crore.
+(3) Non-compliance with data breach notification: Up to Rs 200 crore.
+(4) Non-compliance with additional obligations of Significant Data Fiduciary: Up to Rs 150 crore.
+
+TECHNICAL COMPLIANCE REQUIREMENTS (DERIVED):
+==============================================
+1. DATA ENCRYPTION: All personal data must be encrypted at rest and in transit.
+2. ACCESS CONTROL: Role-based access control (RBAC) must be implemented for all systems processing personal data.
+3. CONSENT MANAGEMENT: Systems must maintain verifiable records of consent with timestamp, scope, and purpose.
+4. DATA RETENTION: Personal data must be deleted when consent is withdrawn or purpose is fulfilled.
+5. BREACH NOTIFICATION: Automated breach detection and notification within 72 hours.
+6. AUDIT TRAIL: Complete audit logs for all data access and processing operations.
+7. DATA MINIMIZATION: Only collect data necessary for the specified purpose.
+8. PURPOSE LIMITATION: Data processed only for the purpose for which consent was given.
+9. PII DISCOVERY: Regular automated scanning for PII in all data stores, logs, and API responses.
+10. CROSS-BORDER TRANSFER: Data transfers outside India require explicit consent and government approval.
